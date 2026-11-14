@@ -1,0 +1,1 @@
+../../../../.agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md

@@ -1,0 +1,1 @@
+../../../../.agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md

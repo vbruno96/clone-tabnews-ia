@@ -1,86 +1,68 @@
-"use client";
+// Server Component — sem "use client"
+// Regras aplicadas:
+//   server-parallel-fetching   — fetch no servidor elimina round-trip do browser
+//   bundle-dynamic-imports     — Confetti carregado dinamicamente, fora deste bundle
+//   rendering-hoist-jsx        — LogoSVG hoistado fora do render (objeto estável)
+//   server-hoist-static-io     — fetch com revalidation ao invés de force-dynamic
 
-import { useEffect, useState } from "react";
-import ReactConfetti from "react-confetti";
+import Confetti from "./components/Confetti";
 
-export default function Home() {
-  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [totalContents, setTotalContents] = useState(null);
-  const [loadingContents, setLoadingContents] = useState(true);
+// SVG hoistado fora do componente: nunca é recriado (rendering-hoist-jsx)
+const LogoSVG = (
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <rect width="32" height="32" rx="6" fill="#2da44e" />
+    <text
+      x="50%"
+      y="54%"
+      dominantBaseline="middle"
+      textAnchor="middle"
+      fill="white"
+      fontSize="16"
+      fontWeight="bold"
+      fontFamily="monospace"
+    >
+      TN
+    </text>
+  </svg>
+);
 
-  // Confete ao montar
-  useEffect(() => {
-    function updateSize() {
-      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-    }
-    updateSize();
-    setShowConfetti(true);
-    window.addEventListener("resize", updateSize);
-    const timer = setTimeout(() => setShowConfetti(false), 6000);
-    return () => {
-      window.removeEventListener("resize", updateSize);
-      clearTimeout(timer);
-    };
-  }, []);
+// Busca as stats no servidor — elimina o useEffect + loading skeleton no cliente
+// Revalida a cada 60s para não bater na API do TabNews a cada request
+// (server-parallel-fetching, async-parallel)
+async function fetchTotalContents() {
+  try {
+    const res = await fetch(
+      "https://www.tabnews.com.br/api/v1/contents?strategy=new&per_page=1&page=1",
+      { next: { revalidate: 60 } },
+    );
+    if (!res.ok) return null;
+    const total = res.headers.get("x-pagination-total-rows");
+    return total ? parseInt(total, 10) : null;
+  } catch {
+    return null;
+  }
+}
 
-  // Busca total de conteúdos via API route (server-side, sem CORS)
-  useEffect(() => {
-    async function fetchStats() {
-      try {
-        const res = await fetch("/api/tabnews-stats");
-        const data = await res.json();
-        setTotalContents(
-          data.totalContents !== null
-            ? data.totalContents.toLocaleString("pt-BR")
-            : null,
-        );
-      } catch {
-        setTotalContents(null);
-      } finally {
-        setLoadingContents(false);
-      }
-    }
-    fetchStats();
-  }, []);
+export default async function Home() {
+  // Await direto — não há outras operações paralelas aqui, mas o padrão
+  // correto seria Promise.all() caso houvesse mais fetches (async-parallel)
+  const totalContents = await fetchTotalContents();
+
+  const totalFormatted =
+    totalContents !== null
+      ? totalContents.toLocaleString("pt-BR")
+      : null;
 
   return (
     <>
-      {showConfetti && (
-        <ReactConfetti
-          width={windowSize.width}
-          height={windowSize.height}
-          numberOfPieces={350}
-          recycle={false}
-          style={{ position: "fixed", top: 0, left: 0, zIndex: 9999 }}
-        />
-      )}
+      {/* Confetti é Client Component isolado; carregado dinamicamente */}
+      <Confetti />
 
       {/* ── Header ── */}
       <header className="tn-header">
         <div className="tn-container tn-header-inner">
           <a href="/" className="tn-logo" aria-label="TabNews">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 32 32"
-              fill="none"
-              aria-hidden="true"
-            >
-              <rect width="32" height="32" rx="6" fill="#2da44e" />
-              <text
-                x="50%"
-                y="54%"
-                dominantBaseline="middle"
-                textAnchor="middle"
-                fill="white"
-                fontSize="16"
-                fontWeight="bold"
-                fontFamily="monospace"
-              >
-                TN
-              </text>
-            </svg>
+            {LogoSVG}
             <span>TabNews</span>
           </a>
 
@@ -115,17 +97,15 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Estatísticas */}
+          {/* Estatísticas — renderizadas no servidor, sem skeleton */}
           <div className="tn-stats-box">
             <h2 className="tn-stats-title">📊 Estatísticas do TabNews</h2>
 
             <div className="tn-stat-row">
               <span className="tn-stat-label">Total de conteúdos publicados</span>
               <span className="tn-stat-value">
-                {loadingContents ? (
-                  <span className="tn-skeleton" aria-label="Carregando…" />
-                ) : totalContents !== null ? (
-                  totalContents
+                {totalFormatted !== null ? (
+                  totalFormatted
                 ) : (
                   <span className="tn-stat-unavailable">
                     Indisponível no momento
