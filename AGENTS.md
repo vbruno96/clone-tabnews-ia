@@ -11,6 +11,7 @@ desenvolvido com auxílio de agentes de IA como parte do curso [curso.dev](https
 ## Objetivo final
 
 Replicar as funcionalidades centrais do TabNews:
+
 - Publicação e listagem de conteúdo (posts/notícias)
 - Sistema de autenticação e perfis de usuário
 - Votação e comentários
@@ -33,6 +34,7 @@ public/           → Assets estáticos
 ```
 
 Novas features devem seguir a convenção do App Router:
+
 - Páginas → `app/<rota>/page.js`
 - Layouts de seção → `app/<rota>/layout.js`
 - Componentes reutilizáveis → `app/components/`
@@ -44,6 +46,8 @@ Novas features devem seguir a convenção do App Router:
 npm run dev      # Servidor de desenvolvimento local
 npm run build    # Build de produção
 npm run start    # Servidor de produção (após build)
+npm run lint     # Verifica erros de lint (ESLint + regras Next.js)
+npm run format   # Formata todos os arquivos (Prettier)
 ```
 
 ## Convenções de código

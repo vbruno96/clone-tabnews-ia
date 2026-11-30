@@ -5,11 +5,18 @@
 //   rendering-hoist-jsx        — LogoSVG hoistado fora do render (objeto estável)
 //   server-hoist-static-io     — fetch com revalidation ao invés de force-dynamic
 
+import Link from "next/link";
 import Confetti from "./components/Confetti";
 
 // SVG hoistado fora do componente: nunca é recriado (rendering-hoist-jsx)
 const LogoSVG = (
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <svg
+    width="32"
+    height="32"
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+  >
     <rect width="32" height="32" rx="6" fill="#2da44e" />
     <text
       x="50%"
@@ -49,9 +56,7 @@ export default async function Home() {
   const totalContents = await fetchTotalContents();
 
   const totalFormatted =
-    totalContents !== null
-      ? totalContents.toLocaleString("pt-BR")
-      : null;
+    totalContents !== null ? totalContents.toLocaleString("pt-BR") : null;
 
   return (
     <>
@@ -61,10 +66,10 @@ export default async function Home() {
       {/* ── Header ── */}
       <header className="tn-header">
         <div className="tn-container tn-header-inner">
-          <a href="/" className="tn-logo" aria-label="TabNews">
+          <Link href="/" className="tn-logo" aria-label="TabNews">
             {LogoSVG}
             <span>TabNews</span>
-          </a>
+          </Link>
 
           <nav className="tn-nav">
             <a
@@ -102,7 +107,9 @@ export default async function Home() {
             <h2 className="tn-stats-title">📊 Estatísticas do TabNews</h2>
 
             <div className="tn-stat-row">
-              <span className="tn-stat-label">Total de conteúdos publicados</span>
+              <span className="tn-stat-label">
+                Total de conteúdos publicados
+              </span>
               <span className="tn-stat-value">
                 {totalFormatted !== null ? (
                   totalFormatted
