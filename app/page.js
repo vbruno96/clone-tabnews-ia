@@ -93,7 +93,7 @@ export default async function Home() {
               🚧
             </span>
             <div className="tn-alert-body">
-              <strong>Em construção</strong>
+              <strong>Página inicial quebrada de propósito</strong>
               <p>
                 Estamos neste exato momento reconstruindo o TabNews, um lugar na
                 internet para quem trabalha com tecnologia e precisa consumir
