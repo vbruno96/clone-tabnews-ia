@@ -30,6 +30,9 @@ Replicar as funcionalidades centrais do TabNews:
 app/              → Rotas e páginas (Next.js App Router)
   layout.js       → Layout raiz (fontes, metadata global)
   page.js         → Página inicial
+  api/            → Rotas de API (Route Handlers)
+infra/            → Infraestrutura e conexão com banco de dados
+tests/            → Testes E2E com Vitest
 public/           → Assets estáticos
 ```
 
@@ -43,11 +46,15 @@ Novas features devem seguir a convenção do App Router:
 ## Comandos úteis
 
 ```bash
-npm run dev      # Servidor de desenvolvimento local
-npm run build    # Build de produção
-npm run start    # Servidor de produção (após build)
-npm run lint     # Verifica erros de lint (ESLint + regras Next.js)
-npm run format   # Formata todos os arquivos (Prettier)
+pnpm run dev           # Servidor de desenvolvimento local
+pnpm run build         # Build de produção
+pnpm run start         # Servidor de produção (após build)
+pnpm test              # Build + suíte de testes E2E (Vitest)
+pnpm run services:up   # Sobe o Postgres local no Docker e aguarda ficar saudável
+pnpm run services:stop # Pausa o container do Postgres
+pnpm run services:down # Remove o container do Postgres (mantendo o volume)
+pnpm run lint          # Verifica erros de lint (ESLint + regras Next.js)
+pnpm run format        # Formata todos os arquivos (Prettier)
 ```
 
 ## Convenções de código
@@ -56,6 +63,12 @@ npm run format   # Formata todos os arquivos (Prettier)
 - Usar `"use client"` apenas quando necessário (interatividade no browser)
 - Preferir Server Components para tudo que não precise de estado/hooks
 - CSS colocado próximo ao componente ou em `globals.css` se for global
+
+## Testes obrigatórios (E2E)
+
+- **Toda rota (página ou API) precisa de um teste E2E** em `tests/` usando Vitest.
+- Os testes E2E **devem acessar o servidor Next.js real e o banco de dados PostgreSQL de verdade** (sem mocks do banco ou das rotas testadas).
+- Antes de rodar `pnpm test` localmente, garanta que o banco local está no ar (`pnpm run services:up`).
 
 ## Contexto do curso
 
