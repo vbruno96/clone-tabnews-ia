@@ -21,7 +21,7 @@ export async function GET() {
       values: [databaseName],
     });
 
-    const databaseVersionValue = databaseVersionResult.rows[0].server_version;
+    const databaseVersionValue = `${databaseVersionResult.rows[0].server_version}-errada`;
     const databaseMaxConnectionsValue = Number(
       databaseMaxConnectionsResult.rows[0].max_connections,
     );
