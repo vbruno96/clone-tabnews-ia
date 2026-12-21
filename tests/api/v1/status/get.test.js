@@ -38,8 +38,4 @@ describe("GET /api/v1/status", () => {
       body.dependencies.database.opened_connections,
     ).toBeGreaterThanOrEqual(1);
   });
-
-  it("teste novo sem expect para validar o plugin do Vitest no ESLint", async () => {
-    await fetch(`${server.baseUrl}/api/v1/status`);
-  });
 });
