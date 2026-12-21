@@ -15,7 +15,7 @@ export async function GET() {
       "SHOW max_connections;",
     );
 
-    const databaseName = process.env.POSTGRES_DB || client.database;
+    const databaseName = client.database || process.env.POSTGRES_DB;
     const databaseOpenedConnectionsResult = await client.query({
       text: "SELECT count(*)::int AS opened_connections FROM pg_stat_activity WHERE datname = $1;",
       values: [databaseName],
